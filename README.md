@@ -1,13 +1,13 @@
 # Terminal RAG Platform
 
-A modular knowledge assistant for container-terminal equipment documentation. The initial deployment runs n8n on Render Free and stores n8n operational state in a dedicated Neon PostgreSQL database. A separate Neon project (`rag-knowledge-base`) is reserved for RAG documents, chunks and vector embeddings.
+A modular knowledge assistant for container-terminal equipment documentation. The initial deployment runs n8n on Render Free and stores n8n operational state in the `n8n` database of a dedicated Neon PostgreSQL 18 project. The same Neon project contains a separate `ragdb` database for knowledge documents, chunks and vector embeddings; the two databases use separate owner roles.
 
 ## Current deployment target
 
 - **n8n:** official `n8nio/n8n:2.48.7` Docker image
 - **Hosting:** Render Web Service, Free plan (sleeps after inactivity; not suitable for reliable always-on webhooks)
-- **Operational database:** Neon PostgreSQL 18, pooled connection, SSL required
-- **Knowledge database:** separate Neon PostgreSQL 18 project, database `ragdb`
+- **Operational database:** Neon PostgreSQL 18 database `n8n`, role `n8n_owner`, pooled connection, SSL required
+- **Knowledge database:** Neon PostgreSQL 18 database `ragdb`, role `rag_admin`
 - **Timezone:** `Africa/Lagos`
 - **Approved first source:** Google Drive `QST30-G2` folder (PDFs only)
 - **Chat channel:** Telegram bot `@vincentudoh_lab_bot`
@@ -43,12 +43,12 @@ Render Free services sleep after 15 minutes of inactivity and may take around a 
 
 ## Neon databases
 
-Do not use the RAG database as n8n's operational database. Keep the responsibilities isolated:
+The Neon project `rag-knowledge-base` contains two separate databases:
 
-- n8n operational database: stores workflows, users, execution metadata and encrypted credentials.
-- RAG database: stores approved source metadata, extracted documents, chunks and 384-dimensional embeddings.
+- `n8n`: operational state for n8n (workflows, users, execution metadata and encrypted credentials), owned by `n8n_owner`.
+- `ragdb`: knowledge source metadata, extracted documents, chunks and embeddings, owned by `rag_admin`.
 
-The SQL migration in `database/001_init.sql` is for the dedicated RAG database only. Apply it after confirming the `vector` extension is available. Do not apply it to the operational n8n database.
+Do not point n8n's `DB_POSTGRESDB_DATABASE` at `ragdb`. The SQL migration in `database/001_init.sql` is for `ragdb` only. Apply it after confirming the `vector` extension is available. Do not apply it to the operational n8n database.
 
 ## Approved source ingestion
 
@@ -69,4 +69,4 @@ The bot is `@vincentudoh_lab_bot`. Restrict access to the owner chat ID through 
 
 ## Status
 
-This repository is the infrastructure and schema foundation. The live Render deployment, Neon schema migration, Drive ingestion workflow and Telegram RAG workflow must each be verified after deployment; repository creation alone does not mean those components are live.
+This repository is the infrastructure and schema foundation. The Render deployment, Neon schema migration, Drive ingestion workflow and Telegram RAG workflow must each be verified after deployment; repository creation alone does not mean those components are live.

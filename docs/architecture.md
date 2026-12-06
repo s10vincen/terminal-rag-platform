@@ -12,7 +12,7 @@ Google Drive (approved QST30-G2 folder)
           +-------------------------------+
                           |
                           v
-              Neon RAG database (pgvector)
+              Neon RAG database (ragdb)
                           ^
                           |
 Telegram user -> access allow-list -> n8n retrieval workflow
@@ -24,4 +24,4 @@ Telegram user -> access allow-list -> n8n retrieval workflow
              answer with document citations
 ```
 
-The n8n operational database is separate from the RAG database. The former is connected to the n8n service; the latter stores knowledge content. Render Free is a pilot environment only because it sleeps when idle.
+The same Neon project contains two separate databases: `n8n` for n8n operational state, and `ragdb` for knowledge data. They have separate owner roles. Render Free is a pilot environment only because it sleeps when idle.
