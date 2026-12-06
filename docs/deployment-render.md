@@ -10,6 +10,7 @@
 - Plan: Free
 - Dockerfile: `./Dockerfile`
 - Health check: `/healthz`
+- n8n port: `5678` (`N8N_PORT=5678`, `PORT=5678`, listen address `0.0.0.0`)
 
 ## Required environment
 
@@ -26,4 +27,4 @@ Use `.env.example` as the key list. Configure secrets through Render's environme
 
 ## Free-tier caveat
 
-Render Free sleeps after inactivity and has no persistent disk. This can delay first requests and makes webhook-based automation unreliable. Upgrade compute only after approving the cost.
+Render Free sleeps after inactivity and has no persistent disk. This can delay first requests and makes webhook-based automation unreliable. The n8n operational database is on Neon, so workflows and credentials persist there; local binary files on Render do not persist. Use external storage for binary files.
